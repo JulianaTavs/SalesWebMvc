@@ -1,0 +1,21 @@
+﻿# O Visual Studio cria e bloqueia esta pasta. Deve ser ignorada.
+.vs/
+
+# Arquivos de compilação
+[Bb]in/
+[Oo]bj/
+
+# Arquivos de metadados do Visual Studio
+*.suo
+*.user
+*.useros.json
+*.userprefs
+
+# Arquivos de teste e log
+TestResults/
+*.log
+*.pfx
+
+# Pacotes NuGet
+packages/
+*.nupkg
