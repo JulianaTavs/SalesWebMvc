@@ -1,15 +1,20 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using SalesWebMvc.Data;
 using SalesWebMvc.Models;
-using System.Diagnostics;
-using Microsoft.Extensions.Logging;
+using SalesWebMvc.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<SalesWebMvcContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SalesWebMvcContext") ?? throw new InvalidOperationException("Connection string 'SalesWebMvcContext' not found.")));
 
+// 1. Registrando o SellerService como Scoped
+// Isso significa que uma nova instância do SellerService será criada
+// a cada nova requisição (request) HTTP.
+builder.Services.AddScoped<SellerService>();
+
 builder.Services.AddScoped<SeedingService>();
+
+builder.Services.AddScoped<DepartmentService>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -22,20 +27,21 @@ using(var scope = app.Services.CreateScope())
     try
     {
         // 1. OBTÉM O CONTEXTO DO BANCO DE DADOS
-        var context = scope.ServiceProvider.GetRequiredService<SalesWebMvcContext>();
+        var context = services.GetRequiredService<SalesWebMvcContext>();
 
         // 2. Aplica todas as Migrations pendentes, garantindo que o banco de dados
         // e o esquema existam ANTES de tentar ler ou escrever dados.
         context.Database.Migrate();
 
-        // 3. EXECUTA O SERVIÇO DE SEEDING
-        var seeder = scope.ServiceProvider.GetRequiredService<SeedingService>();
+        // 3. EXECUTA O SERVIÇO DE SEEDING(de popular o banco de dados)
+        var seeder = services.GetRequiredService<SeedingService>();
         seeder.Seed();
     }
     catch (Exception ex)
     {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while seeding the database.");
+        throw;
     }
    
 }

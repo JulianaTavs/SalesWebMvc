@@ -1,0 +1,74 @@
+﻿@model SalesWebMvc.Models.ViewModels.SellerFormViewModel
+
+@{
+    ViewData["Title"] = "Cadastrar Vendedor";
+}
+
+<h2 class="display-4">@ViewData["Title"]</h2>
+
+<h4>Novo Vendedor</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <!-- O formulário POSTa para a ação 'Create' no SellerController -->
+        <form asp-action="Create">
+            <!-- Validação do formulário (erros gerais do modelo) -->
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Campo Nome -->
+            <div class="form-group mb-3">
+                <label asp-for="Seller.Name" class="control-label"></label>
+                <input asp-for="Seller.Name" class="form-control" />
+                <span asp-validation-for="Seller.Name" class="text-danger"></span>
+            </div>
+
+            <!-- Campo Email -->
+            <div class="form-group mb-3">
+                <label asp-for="Seller.Email" class="control-label"></label>
+                <input asp-for="Seller.Email" class="form-control" />
+                <span asp-validation-for="Seller.Email" class="text-danger"></span>
+            </div>
+
+            <!-- Campo Data de Nascimento -->
+            <div class="form-group mb-3">
+                <label asp-for="Seller.BirthDate" class="control-label"></label>
+                <!-- Usando type="date" para melhor UX em navegadores modernos -->
+                <input asp-for="Seller.BirthDate" class="form-control" type="date" />
+                <span asp-validation-for="Seller.BirthDate" class="text-danger"></span>
+            </div>
+
+            <!-- Campo Salário Base -->
+            <div class="form-group mb-3">
+                <label asp-for="Seller.BaseSalary" class="control-label"></label>
+                <input asp-for="Seller.BaseSalary" class="form-control" />
+                <span asp-validation-for="Seller.BaseSalary" class="text-danger"></span>
+            </div>
+
+            <!-- CAMPO CHAVE ESTRANGEIRA (FK) - ESSENCIAL PARA RESOLVER O ERRO -->
+            <div class="form-group mb-3">
+                <label asp-for="Seller.DepartmentId" class="control-label"></label>
+                <!-- O asp-items recebe a lista de Departamentos do ViewModel (Model.Departments)
+                     e gera o dropdown. O valor selecionado irá popular o Seller.DepartmentId. -->
+                <select asp-for="Seller.DepartmentId"
+                        asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.Departments, "Id", "Name"))"
+                        class="form-control">
+                    <option selected disabled>-- Selecione um Departamento --</option>
+                </select>
+                <span asp-validation-for="Seller.DepartmentId" class="text-danger"></span>
+            </div>
+
+            <!-- Botão de Submissão -->
+            <div class="form-group mt-4">
+                <input type="submit" value="Salvar" class="btn btn-primary me-2" />
+                <a asp-action="Index" class="btn btn-secondary">Voltar para a Lista</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Necessário para carregar os scripts de validação client-side do ASP.NET Core -->
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
