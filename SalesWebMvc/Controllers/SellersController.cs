@@ -46,6 +46,19 @@ namespace SalesWebMvc.Controllers
             return View(viewModel);
         }
 
+        public IActionResult Delete(int? id)
+        {
+            if (id == null)
+            {
+                return View("Error");
+            }
+
+            var obj = _sellerService.FindById(id.Value);
+            if (obj == null)
+            { return View("Error"); }
+            return View(obj);
+        }
+
         // POST: /Sellers/Create (Receber a submissão do formulário e salvar)
         [HttpPost]
         [ValidateAntiForgeryToken] // Proteção CSRF obrigatória
@@ -61,7 +74,14 @@ namespace SalesWebMvc.Controllers
             // exibindo a lista atualizada de vendedores.
             return RedirectToAction(nameof(Index));
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(int id)
+        {
+            _sellerService.Remove(id);
+            return RedirectToAction(nameof(Index));
 
+        }
 
     }
 }
