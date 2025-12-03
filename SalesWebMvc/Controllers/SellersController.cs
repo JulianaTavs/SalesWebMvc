@@ -2,6 +2,8 @@
 using SalesWebMvc.Models;
 using SalesWebMvc.Models.ViewModels;
 using SalesWebMvc.Services;
+using SalesWebMvc.Services.Exceptions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SalesWebMvc.Controllers
 {
@@ -22,10 +24,10 @@ namespace SalesWebMvc.Controllers
 
         // Agora você pode usar _sellerService em qualquer método de ação!
         // Action para exibir a lista de vendedores (rota padrão: /Sellers)
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             // Chama o serviço para obter a lista de todos os vendedores
-            var list = _sellerService.FindAll();
+            var list = await _sellerService.FindAllAsync();
 
             // Retorna a View 'Index', passando a lista de vendedores como modelo
             return View(list);
@@ -46,14 +48,14 @@ namespace SalesWebMvc.Controllers
             return View(viewModel);
         }
 
-        public IActionResult Delete(int? id)
+        public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
             {
                 return View("Error");
             }
 
-            var obj = _sellerService.FindById(id.Value);
+            var obj = await _sellerService.FindByIdAsync(id.Value);
             if (obj == null)
             { return View("Error"); }
             return View(obj);
@@ -62,13 +64,13 @@ namespace SalesWebMvc.Controllers
         // POST: /Sellers/Create (Receber a submissão do formulário e salvar)
         [HttpPost]
         [ValidateAntiForgeryToken] // Proteção CSRF obrigatória
-        public IActionResult Create(Seller seller)
+        public async Task<IActionResult> Create(Seller seller)
         {
             // O objeto 'seller' virá preenchido pelo ASP.NET Core, 
             // incluindo o 'DepartmentId' selecionado no dropdown da View.
 
             // 1. Inserir o novo vendedor usando o SellerService
-            _sellerService.Insert(seller);
+            await _sellerService.InsertAsync(seller);
 
             // 2. Redireciona de volta para a action 'Index', 
             // exibindo a lista atualizada de vendedores.
@@ -76,24 +78,83 @@ namespace SalesWebMvc.Controllers
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            _sellerService.Remove(id);
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                // 1. Tenta remover o vendedor
+                await _sellerService.RemoveAsync(id);
+                // 2. Se for bem-sucedido, redireciona
+                return RedirectToAction(nameof(Index));
 
+            }
+            catch (IntegrityException e)
+            {
+                // 3. Se ocorrer a exceção personalizada, redireciona para uma View de Erro
+                //    (ou para uma página que mostre a mensagem 'Não é possível remover...')
+
+                // **OPÇÃO A (Recomendada): Redirecionar para uma View de Erro customizada**
+                TempData["ErrorMessage"] = e.Message; // Armazena a mensagem para ser exibida na próxima requisição
+                return RedirectToAction(nameof(Error)); // Redireciona para um método Error no Controller
+
+            }
         }
 
-        public IActionResult Details(int? id)
+        public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
             {
                 return View("Error");
             }
 
-            var obj = _sellerService.FindById(id.Value);
+            var obj = await _sellerService.FindByIdAsync(id.Value);
             if (obj == null)
             { return View("Error"); }
             return View(obj);
+        }
+
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+            {
+                return View("Error");
+            }
+            var obj = await _sellerService.FindByIdAsync(id.Value);
+            if (obj == null)
+            {
+                return View("Error");
+            }
+
+            List<Department> departments = await _departmentService.FindAllAsync();
+            SellerFormViewModel viewModel = new SellerFormViewModel { Seller = obj, Departments = departments };
+            return View(viewModel);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Seller seller)
+        {
+            if (id != seller.Id)
+            {
+                return BadRequest();
+            }
+            try
+            {
+                //  Tenta atualizar o vendedor
+                await _sellerService.UpdateAsync(seller);
+                //  Se for bem-sucedido, redireciona
+                return RedirectToAction(nameof(Index));
+
+            }
+            catch (NotFoundException e) // ⬅️ TRATANDO EXCEÇÃO 1: ID não encontrado
+            {
+                TempData["ErrorMessage"] = e.Message;
+                return RedirectToAction(nameof(Error));
+            }
+            catch (DbConcurrencyException e) // ⬅️ TRATANDO EXCEÇÃO 2: Concorrência
+            {
+                TempData["ErrorMessage"] = "Erro de Concorrência: Os dados foram alterados por outro usuário. Tente novamente.";
+                return RedirectToAction(nameof(Error));
+            }
         }
 
     }
