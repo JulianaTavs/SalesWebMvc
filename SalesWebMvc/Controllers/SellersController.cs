@@ -3,7 +3,7 @@ using SalesWebMvc.Models;
 using SalesWebMvc.Models.ViewModels;
 using SalesWebMvc.Services;
 using SalesWebMvc.Services.Exceptions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Diagnostics;
 
 namespace SalesWebMvc.Controllers
 {
@@ -52,12 +52,14 @@ namespace SalesWebMvc.Controllers
         {
             if (id == null)
             {
-                return View("Error");
+                return RedirectToAction(nameof(Error), new { message = "Id not provided" });
             }
 
             var obj = await _sellerService.FindByIdAsync(id.Value);
             if (obj == null)
-            { return View("Error"); }
+            {
+                return RedirectToAction(nameof(Error), new { message = "Id not found" });
+            }
             return View(obj);
         }
 
@@ -104,12 +106,14 @@ namespace SalesWebMvc.Controllers
         {
             if (id == null)
             {
-                return View("Error");
+                return RedirectToAction(nameof(Error), new { message = "Id not provided" });
             }
 
             var obj = await _sellerService.FindByIdAsync(id.Value);
             if (obj == null)
-            { return View("Error"); }
+            { 
+                return RedirectToAction(nameof(Error), new { message = "Id not found" });
+            }
             return View(obj);
         }
 
@@ -117,12 +121,12 @@ namespace SalesWebMvc.Controllers
         {
             if (id == null)
             {
-                return View("Error");
+                return RedirectToAction(nameof(Error), new { message = "Id not provided" });
             }
             var obj = await _sellerService.FindByIdAsync(id.Value);
             if (obj == null)
             {
-                return View("Error");
+                return RedirectToAction(nameof(Error), new { message = "Id not found" });
             }
 
             List<Department> departments = await _departmentService.FindAllAsync();
@@ -135,7 +139,7 @@ namespace SalesWebMvc.Controllers
         {
             if (id != seller.Id)
             {
-                return BadRequest();
+                return RedirectToAction(nameof(Error), new { message = "Id mismatch" });
             }
             try
             {
@@ -148,13 +152,23 @@ namespace SalesWebMvc.Controllers
             catch (NotFoundException e) // ⬅️ TRATANDO EXCEÇÃO 1: ID não encontrado
             {
                 TempData["ErrorMessage"] = e.Message;
-                return RedirectToAction(nameof(Error));
+                return RedirectToAction(nameof(Error), new { message = e.Message });
             }
             catch (DbConcurrencyException e) // ⬅️ TRATANDO EXCEÇÃO 2: Concorrência
             {
                 TempData["ErrorMessage"] = "Erro de Concorrência: Os dados foram alterados por outro usuário. Tente novamente.";
                 return RedirectToAction(nameof(Error));
             }
+        }
+
+        public IActionResult Error(string message)
+        {
+            var viewModel = new ErrorViewModel
+            {
+                Message = message,
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            };
+            return View(viewModel);
         }
 
     }
