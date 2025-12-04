@@ -6,6 +6,7 @@ namespace SalesWebMvc.Models
     {
         public int Id { get; set; }
 
+        [Display(Name = "Nome")]
         [Required(ErrorMessage = "{0} obrigatório")]
         [StringLength(60, MinimumLength = 3, ErrorMessage = "O tamanho do {0} deve ser entre {2} e {1}")]
         public string Name { get; set; }
@@ -30,6 +31,7 @@ namespace SalesWebMvc.Models
         // --- CHAVE ESTRANGEIRA (Foreign Key) ---
 
         // 1. Chave Estrangeira explícita (Obrigatoria para o Model Binder)
+        [Display(Name = "Selecione um Departamento")]
         public int DepartmentId { get; set; }
 
         // 2. Propriedade de Navegação (referência ao objeto Department)
