@@ -1,0 +1,66 @@
+﻿@{
+    ViewData["Title"] = "Sales Records";
+}
+
+<h2>@ViewData["Title"]</h2>
+<div class="card shadow-lg mx-auto mt-4 p-4 p-md-5" style="max-width: 900px;">
+    <h3 class="card-title text-primary border-bottom pb-3 mb-4">Registro de Vendas</h3>
+
+    <!-- O 'g-4' (gutter) e 'mb-5' adicionam espaçamento entre as seções -->
+    <form class="row g-4">
+
+        <!-- Seção de Pesquisa Simples (Simple search) -->
+        <div class="col-12 border p-4 rounded-3 bg-light">
+            <h4 class="mb-4 text-secondary">Pesquisa Simples</h4>
+
+            <!-- Grid com duas colunas no Bootstrap (row e col-md-6) -->
+            <div class="row g-3 mb-4">
+
+                <!-- Grupo Min Date -->
+                <div class="col-md-6">
+                    <label for="min-date-simple" class="form-label">Data Mínima</label>
+                    <!-- Classe padrão de input do Bootstrap: form-control -->
+                    <input type="date" id="min-date-simple" class="form-control">
+                </div>
+
+                <!-- Grupo Max Date -->
+                <div class="col-md-6">
+                    <label for="max-date-simple" class="form-label">Data Máxima</label>
+                    <input type="date" id="max-date-simple" class="form-control">
+                </div>
+            </div>
+
+            <!-- Botão de Ação alinhado à direita -->
+            <div class="d-flex justify-content-end pt-3 border-top">
+                <a asp-action="SimpleSearch" class="btn btn-primary btn-lg shadow-sm">Submit</a>
+            </div>
+        </div>
+
+        <!-- Seção de Pesquisa por Agrupamento (Grouping search) -->
+        <div class="col-12 border p-4 rounded-3 bg-light mt-4">
+            <h4 class="mb-4 text-secondary">Pesquisa por Agrupamento</h4>
+
+            <div class="row g-3 mb-4">
+
+                <!-- Grupo Min Date -->
+                <div class="col-md-6">
+                    <label for="min-date-grouping" class="form-label">Data Mínima</label>
+                    <input type="date" id="min-date-grouping" class="form-control">
+                </div>
+
+                <!-- Grupo Max Date -->
+                <div class="col-md-6">
+                    <label for="max-date-grouping" class="form-label">Data Máxima</label>
+                    <input type="date" id="max-date-grouping" class="form-control">
+                </div>
+            </div>
+
+            <!-- Botão de Ação alinhado à direita -->
+            <div class="d-flex justify-content-end pt-3 border-top">
+                <a asp-action="GroupingSearch" class="btn btn-primary btn-lg shadow-sm">Submit</a>
+            </div>
+        </div>
+
+    </form>
+
+</div>

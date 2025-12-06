@@ -1,4 +1,5 @@
 ﻿using SalesWebMvc.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace SalesWebMvc.Services
 {
@@ -15,7 +16,7 @@ namespace SalesWebMvc.Services
         public async Task<List<Department>> FindAllAsync()
         {
             // Usamos Task.FromResult para simular uma operação assíncrona (boa prática)
-            return await Task.FromResult(_context.Department.OrderBy(x => x.Name).ToList());
+            return await _context.Department.OrderBy(x => x.Name).ToListAsync();
         }
     }
 }
