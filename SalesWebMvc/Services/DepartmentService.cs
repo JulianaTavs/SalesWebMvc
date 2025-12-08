@@ -15,7 +15,6 @@ namespace SalesWebMvc.Services
         // Busca todos os departamentos de forma assíncrona e os ordena pelo nome.
         public async Task<List<Department>> FindAllAsync()
         {
-            // Usamos Task.FromResult para simular uma operação assíncrona (boa prática)
             return await _context.Department.OrderBy(x => x.Name).ToListAsync();
         }
     }

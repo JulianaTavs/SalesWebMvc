@@ -19,6 +19,8 @@ builder.Services.AddScoped<SeedingService>();
 
 builder.Services.AddScoped<DepartmentService>();
 
+builder.Services.AddScoped<SalesRecordService>();
+
 builder.Services.AddLocalization();
 
 // Add services to the container.

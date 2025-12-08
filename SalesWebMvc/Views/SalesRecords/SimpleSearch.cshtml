@@ -1,6 +1,100 @@
-﻿
+﻿@model IEnumerable<SalesWebMvc.Models.SalesRecord>
+
 @{
-    ViewData["Title"] = "Pesquisa Simples";
+    ViewData["Title"] = "Simple Search";
 }
 
-<h2>@ViewData["Title"]</h2>
+<h2 class="mt-4 mb-4">@ViewData["Title"]</h2>
+
+<!-- 1. Atualizando Navbar para Bootstrap 5 -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 p-3 rounded shadow-sm">
+    <div class="container-fluid">
+        <!-- Substituindo navbar-form por d-flex e espaçamento -->
+        <!-- O 'row g-3' permite colunas responsivas e espaçamento (gutter) -->
+        <form class="d-flex w-100" role="search" asp-action="SimpleSearch">
+
+            <div class="row g-3 w-100 align-items-end">
+
+                <!-- Grupo Min Date (Substituindo form-group por classes de espaçamento) -->
+                <div class="col-12 col-md-4">
+                    <label for="minDate" class="form-label text-white">Min Date</label>
+                    <input type="date" class="form-control" name="minDate" value="@ViewData["minDate"]" />
+                </div>
+
+                <!-- Grupo Max Date -->
+                <div class="col-12 col-md-4">
+                    <label for="maxDate" class="form-label text-white">Max Date</label>
+                    <input type="date" class="form-control" name="maxDate" value="@ViewData["maxDate"]" />
+                </div>
+
+                <!-- Botão de Filtro -->
+                <div class="col-12 col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</nav>
+
+<!-- 2. Atualizando Panel para Card -->
+<div class="card border-primary shadow-lg mb-4">
+    <div class="card-header bg-primary text-white">
+        <!-- Substituindo panel-heading/panel-title -->
+        <h3 class="card-title mb-0">Total sales = @Model.Sum(obj => obj.Amount).ToString("F2")</h3>
+    </div>
+
+    <div class="card-body p-0">
+        <!-- O Bootstrap 5 usa card-body para o conteúdo, mas aqui removemos o padding (p-0) para a tabela -->
+        <table class="table table-striped table-hover mb-0">
+            <thead>
+                <!-- Substituindo 'success' por 'table-success' para a linha da tabela -->
+                <tr class="table-success">
+                    <th>
+                        @Html.DisplayNameFor(model => model.Id)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Date)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Seller)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Seller.Department)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Amount)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Status)
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Id)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Date)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Seller.Name)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Seller.Department.Name)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Amount)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Status)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
